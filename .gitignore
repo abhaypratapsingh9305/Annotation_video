@@ -1,0 +1,55 @@
+# ==========================================
+# GITIGNORE FOR VIDEO ANNOTATION PIPELINE
+# ==========================================
+
+# 1. API Keys, Credentials & Private Configs (CRITICAL - NEVER COMMIT)
+config/
+*.json
+*.txt
+!requirements.txt
+*.key
+*.token
+*.env*
+*secret*
+kaggle.json
+gemini_api_key.txt
+
+# 2. Large Input Video Files & Datasets
+input_videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.flv
+
+# 3. Output Folders (Rendered Videos & Detection Annotations)
+outputs/
+logs/
+
+# 4. Model Weights & Binaries
+models/
+tools/
+*.pt
+*.pth
+*.bin
+*.onnx
+*.engine
+
+# 5. Temporary Scratch & Test Images
+scratch*
+test_style*
+*.jpg
+*.jpeg
+*.png
+
+# 6. Python Cache & Environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.venv/
+env/
+venv/
+*.log
