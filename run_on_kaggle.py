@@ -319,6 +319,7 @@ def push_and_wait_kernel(workspace: Path, username: str, dataset_id: str, video_
     print(f"Live % dekhne ke liye link: https://www.kaggle.com/code/{kernel_id}")
     print("Kaggle GPU par processing chal rahi hai (complete hote hi GPU auto-stop ho jayega)...")
     start_ts = time.time()
+    network_retry_count = 0
     while True:
         time.sleep(15)
         elapsed = int(time.time() - start_ts)
@@ -326,11 +327,21 @@ def push_and_wait_kernel(workspace: Path, username: str, dataset_id: str, video_
         st = run_cli(["kaggle", "kernels", "status", kernel_id], check=False)
         msg = (st.stdout + st.stderr).strip()
         lower_msg = msg.lower()
+
+        # Local internet/DNS drop handling (e.g. Errno 11001 getaddrinfo failed, connection reset)
+        if any(err_kw in lower_msg for err_kw in ["nameresolutionerror", "getaddrinfo failed", "max retries exceeded", "connectionpool", "connection error"]):
+            network_retry_count += 1
+            print(f"  [{mins:02d}m {secs:02d}s] Local Wi-Fi/Internet brief disconnect, retrying ({network_retry_count}/10)...")
+            if network_retry_count > 10:
+                raise RuntimeError(f"Local internet connection lost permanently: {msg}")
+            continue
+
+        network_retry_count = 0
         status_part = lower_msg.split("status")[-1] if "status" in lower_msg else lower_msg
         print(f"  [{mins:02d}m {secs:02d}s] Status: {msg}")
         if "complete" in status_part:
             break
-        if "error" in status_part or "cancel" in status_part:
+        if "kernelworkerstatus.failed" in status_part or "kernelworkerstatus.cancelled" in status_part:
             raise RuntimeError(f"Kaggle run fail/cancel ho gaya: {msg}")
 
     video_stem = video_path.stem
