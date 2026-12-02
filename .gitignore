@@ -25,6 +25,7 @@ input_videos/
 
 # 3. Output Folders (Rendered Videos & Detection Annotations)
 outputs/
+correct/
 logs/
 
 # 4. Model Weights & Binaries
